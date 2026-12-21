@@ -197,11 +197,7 @@ public final class AllInOnePvPOptimizerClient implements ClientModInitializer {
 
     private static void onClientTick(MinecraftClient client) {
         while (settingsGuiKey.wasPressed()) {
-            if (client.currentScreen instanceof OptimizerConfigScreen screen) {
-                screen.close();
-            } else {
-                client.setScreen(new OptimizerConfigScreen(client.currentScreen));
-            }
+            toggleSettingsScreen(client);
         }
         while (elytraSwapKey.wasPressed()) {
             swapElytraWithSelectedHotbar(client);
@@ -211,6 +207,21 @@ public final class AllInOnePvPOptimizerClient implements ClientModInitializer {
         }
         while (sprintModeKey.wasPressed()) {
             toggleSprintMode(client);
+        }
+    }
+
+    private static void toggleSettingsScreen(MinecraftClient client) {
+        Runnable toggle = () -> {
+            if (client.currentScreen instanceof OptimizerConfigScreen screen) {
+                screen.close();
+            } else {
+                client.setScreen(new OptimizerConfigScreen(client.currentScreen));
+            }
+        };
+        if (client.isOnThread()) {
+            toggle.run();
+        } else {
+            client.execute(toggle);
         }
     }
 
