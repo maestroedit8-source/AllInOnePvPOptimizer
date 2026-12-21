@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "allinonepvpoptimizer",
+  "version": "${version}",
+  "name": "AllInOnePvPOptimizer",
+  "description": "Client-side PvP and performance optimizers. The server remains authoritative for gameplay state and validation.",
+  "authors": [
+    "AllInOnePvPOptimizer"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.allinonepvpoptimizer.AllInOnePvPOptimizer"
+    ],
+    "client": [
+      "com.allinonepvpoptimizer.AllInOnePvPOptimizerClient"
+    ],
+    "modmenu": [
+      "com.allinonepvpoptimizer.ModMenuIntegration"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "allinonepvpoptimizer.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": [
+      "1.21.11"
+    ],
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "icon": "assets/allinonepvpoptimizer/icon.png"
+}
