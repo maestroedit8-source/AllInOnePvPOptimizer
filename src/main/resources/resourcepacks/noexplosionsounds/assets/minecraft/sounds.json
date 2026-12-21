@@ -1,0 +1,42 @@
+{
+  "block.respawn_anchor.deplete": {
+    "replace": true,
+    "sounds": ["random/explode1"]
+  },
+  "block.respawn_anchor.charge": {
+    "replace": true,
+    "sounds": ["random/explode1"]
+  },
+  "block.respawn_anchor.ambient": {
+    "replace": true,
+    "sounds": ["random/explode1"]
+  },
+  "entity.breeze.wind_burst": {
+    "replace": true,
+    "sounds": []
+  },
+  "entity.dragon_fireball.explode": {
+    "replace": true,
+    "sounds": []
+  },
+  "entity.firework_rocket.blast": {
+    "replace": true,
+    "sounds": []
+  },
+  "entity.firework_rocket.large_blast": {
+    "replace": true,
+    "sounds": []
+  },
+  "entity.firework_rocket.twinkle": {
+    "replace": true,
+    "sounds": []
+  },
+  "entity.generic.explode": {
+    "replace": true,
+    "sounds": ["random/explode1"]
+  },
+  "entity.wind_charge.wind_burst": {
+    "replace": true,
+    "sounds": ["random/explode1"]
+  }
+}
