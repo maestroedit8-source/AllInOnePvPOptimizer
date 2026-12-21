@@ -242,9 +242,14 @@ public final class OptimizerConfigScreen extends Screen {
         });
     }
 
+    /** This screen paints its own backdrop, so vanilla blur is unnecessary. */
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        // Screen.render() calls this before drawing widgets; intentionally do not blur.
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderBackground(context, mouseX, mouseY, deltaTicks);
         ThemePalette colors = palette();
         context.fill(0, 0, this.width, this.height, 0xD80B111A);
         if (!compactLayout) {
