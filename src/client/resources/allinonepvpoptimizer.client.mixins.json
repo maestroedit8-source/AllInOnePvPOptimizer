@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "package": "com.allinonepvpoptimizer.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "MinecraftClientMixin",
+    "CrystalPlacementPredictionMixin",
+    "CombatFogMixin",
+    "GameRendererMixin",
+    "ParticleManagerMixin",
+    "TotemOverlayMixin",
+    "RespawnAnchorBlockMixin",
+    "EndCrystalEntityRendererMixin",
+    "EnderPearlOptimizerMixin",
+    "ConsumableOptimizerMixin",
+    "ClientPlayerEntityMixin",
+    "EntityCullingMixin",
+    "WeatherRenderingMixin",
+    "PersistentProjectileEntityAccessor",
+    "ItemRendererGlintMixin",
+    "PotionSplashParticleMixin",
+    "PotOptimizerMixin",
+    "ShieldOptimizerMixin",
+    "FireworkGroundPlacementMixin",
+    "ResourcePackOptimizerMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
