@@ -1,6 +1,6 @@
 {
     "comments": "Pop reducer by Notsky#6987",
-    "parent": "item/smaller_util",
+    "parent": "minecraft:item/generated",
     "textures": {
         "layer0": "item/totem_of_undying"
     },
