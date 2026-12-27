@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllInOnePvP — The One Optimizer You'll Ever Need</title>
+<meta name="description" content="AllInOnePvP combines crystal, anchor, totem, pearl, shield, and pot latency smoothing with 4 built-in resource packs in one lightweight Fabric 1.21.11 mod.">
+<meta name="theme-color" content="#05080D">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AllInOnePvP — The One Optimizer You'll Ever Need">
+<meta property="og:description" content="Crystal, anchor, totem, pearl, shield and pot latency smoothing + 4 built-in resource packs. One lightweight Fabric 1.21.11 mod.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1.5' y='1.5' width='29' height='29' rx='8.5' fill='%232563EB'/%3E%3Cpath d='M9.2 22.4 16 8.6l6.8 13.8M12.6 17.4h6.8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+<!-- Inter is the ONLY external dependency -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<script>document.documentElement.classList.add('js');</script>
+
+<style>
+/* ════════════════════════════════════════════════════════════════
+   THEME — edit these variables to re-skin the whole site
+   ════════════════════════════════════════════════════════════════ */
+:root{
+  --bg-0:#05080D;            /* page edges */
+  --bg-1:#090E17;            /* center glow */
+  --text-hi:#FFFFFF;         /* primary headlines */
+  --text-mid:#E2E8F0;        /* body copy */
+  --muted:#94A3B8;           /* slate-gray subtext */
+  --muted-2:#64748B;         /* faint notes */
+  --accent:#2563EB;          /* ← primary accent (electric blue) */
+  --accent-2:#3B82F6;        /* ← lighter accent / hover */
+  --accent-soft:rgba(37,99,235,.14);
+  --line:rgba(255,255,255,.08);
+  --card:rgba(255,255,255,.028);
+  --card-hover:rgba(255,255,255,.05);
+  --radius:16px;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;color-scheme:dark}
+body{
+  margin:0;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  background-color:var(--bg-0);
+  color:var(--text-hi);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+/* Deep navy→charcoal radial base + ambient blue glow behind the hero */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(1000px 560px at 50% 6%, rgba(37,99,235,.14), transparent 62%),
+    radial-gradient(130% 90% at 50% 0%, var(--bg-1) 0%, rgba(9,14,23,0) 62%),
+    var(--bg-0);
+}
+::selection{background:rgba(37,99,235,.45)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(148,163,184,.18);border-radius:8px;border:2px solid var(--bg-0)}
+::-webkit-scrollbar-track{background:transparent}
+:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;border-radius:8px}
+svg{display:block}
+.logo{width:30px;height:30px;flex-shrink:0}
+.logo.sm{width:19px;height:19px}
+
+/* ════════════════ NAVBAR ════════════════ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  border-bottom:1px solid transparent;
+  transition:background .3s ease,border-color .3s ease,backdrop-filter .3s ease;
+}
+.nav.scrolled{
+  background:rgba(5,8,13,.72);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom-color:rgba(255,255,255,.06);
+}
+.nav-inner{
+  max-width:1120px;margin:0 auto;height:66px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+}
+.brand{
+  display:flex;align-items:center;gap:11px;
+  font-weight:800;font-size:14px;letter-spacing:.15em;
+  color:var(--text-hi);text-decoration:none;white-space:nowrap;
+}
+.nav-right{display:flex;align-items:center;gap:6px}
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none;margin:0;padding:0}
+.nav-links a{
+  display:block;color:var(--muted);font-size:14px;font-weight:500;
+  padding:8px 14px;border-radius:9px;text-decoration:none;
+  transition:color .2s,background .2s;
+}
+.nav-links a:hover{color:var(--text-hi);background:rgba(255,255,255,.05)}
+.burger{
+  display:none;background:none;border:0;cursor:pointer;
+  width:42px;height:42px;border-radius:10px;padding:11px 10px;
+  flex-direction:column;justify-content:space-between;
+}
+.burger span{display:block;height:2px;width:100%;border-radius:2px;background:#CBD5E1;transition:transform .25s,opacity .25s}
+.burger.open span:nth-child(1){transform:translateY(9px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-9px) rotate(-45deg)}
+.mobile-menu{
+  position:fixed;top:74px;left:14px;right:14px;z-index:55;
+  background:rgba(8,12,20,.96);
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  border:1px solid var(--line);border-radius:16px;padding:10px;
+  box-shadow:0 24px 60px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(-10px);pointer-events:none;
+  transition:opacity .22s ease,transform .22s ease;
+}
+.mobile-menu.open{opacity:1;transform:none;pointer-events:auto}
+.mobile-menu a{
+  display:block;padding:13px 16px;border-radius:11px;
+  color:var(--text-mid);font-size:15px;font-weight:600;text-decoration:none;
+}
+.mobile-menu a:hover{background:rgba(255,255,255,.05);color:#fff}
+.mobile-menu .mm-cta{
+  margin-top:8px;text-align:center;color:#fff;font-weight:700;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  border-radius:11px;
+}
+
+/* ════════════════ HERO ════════════════ */
+.hero{padding:158px 24px 96px;text-align:center;position:relative}
+.hero-inner{max-width:900px;margin:0 auto}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:7px 15px;border-radius:999px;
+  border:1px solid rgba(59,130,246,.35);background:var(--accent-soft);
+  color:#93C5FD;font-size:12.5px;font-weight:600;letter-spacing:.05em;
+}
+.pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent-2);animation:pulse 2.4s infinite}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(59,130,246,.45)}
+  70%{box-shadow:0 0 0 9px rgba(59,130,246,0)}
+  100%{box-shadow:0 0 0 0 rgba(59,130,246,0)}
+}
+.hero h1{
+  margin:22px auto 20px;max-width:840px;
+  font-size:clamp(42px,7vw,74px);line-height:1.06;letter-spacing:-.032em;
+  font-weight:300;color:#D7DFEA;
+}
+.hero h1 strong{font-weight:800;color:var(--text-hi)}
+.hero-sub{
+  max-width:640px;margin:0 auto 36px;
+  color:var(--muted);font-size:16.5px;line-height:1.68;font-weight:400;
+}
+.hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:13px 24px;border-radius:999px;border:0;cursor:pointer;
+  font-family:inherit;font-size:15px;font-weight:600;letter-spacing:-.01em;
+  text-decoration:none;line-height:1;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.btn svg{width:17px;height:17px}
+.btn-primary{
+  color:#fff;background:linear-gradient(180deg,var(--accent-2),var(--accent));
+  box-shadow:0 10px 28px -8px rgba(37,99,235,.55),inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn-primary:hover{transform:translateY(-2px);background:linear-gradient(180deg,#4F94F8,var(--accent-2));box-shadow:0 14px 34px -8px rgba(37,99,235,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn-glass{
+  color:#E2E8F0;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.11);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.btn-glass:hover{transform:translateY(-2px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.hero-note{margin:20px 0 0;color:var(--muted-2);font-size:13px;font-weight:400}
+
+/* ════════════════ GUI SHOWCASE MOCKUP ════════════════ */
+.gui-wrap{position:relative;max-width:1080px;margin:66px auto 0;text-align:left}
+.gui-wrap::before{
+  content:"";position:absolute;inset:-40px -70px;z-index:0;pointer-events:none;
+  background:radial-gradient(58% 55% at 50% 32%, rgba(37,99,235,.17), transparent 70%);
+  filter:blur(28px);
+}
+.gui-frame{
+  position:relative;z-index:1;overflow:hidden;text-align:left;
+  background:linear-gradient(180deg,#0C1424 0%,#0A0F1B 100%);
+  border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 34px 90px -22px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.35);
+}
+.gui-titlebar{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.02);
+}
+.dots{display:flex;gap:7px;flex-shrink:0}
+.dots span{width:11px;height:11px;border-radius:50%}
+.dots span:nth-child(1){background:#FF5F57}
+.dots span:nth-child(2){background:#FEBC2E}
+.dots span:nth-child(3){background:#28C840}
+.gui-title{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:#CBD5E1}
+.gui-chips{margin-left:auto;display:flex;gap:8px}
+.chip{
+  font-size:11px;font-weight:600;padding:4px 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.09);color:var(--muted);background:rgba(255,255,255,.03);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.chip.blue{color:#93C5FD;border-color:rgba(59,130,246,.4);background:var(--accent-soft)}
+.gui-body{display:flex;min-height:560px}
+.gui-sidebar{
+  width:198px;flex-shrink:0;padding:14px 10px 12px;
+  border-right:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.015);
+  display:flex;flex-direction:column;gap:4px;
+}
+.side-btn{
+  position:relative;display:flex;align-items:center;gap:11px;width:100%;
+  padding:10px 12px;border-radius:10px;border:0;background:transparent;
+  color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:600;
+  cursor:pointer;text-align:left;transition:color .18s,background .18s;
+  white-space:nowrap;
+}
+.side-btn svg{width:17px;height:17px;flex-shrink:0}
+.side-btn:hover{color:var(--text-mid);background:rgba(255,255,255,.04)}
+.side-btn.active{color:#fff;background:rgba(37,99,235,.16)}
+.side-btn.active::before{
+  content:"";position:absolute;left:-10px;top:9px;bottom:9px;width:3px;border-radius:4px;
+  background:linear-gradient(180deg,var(--accent-2),var(--accent));
+}
+.side-count{margin-left:auto;font-size:11px;font-weight:600;color:var(--muted-2);font-variant-numeric:tabular-nums}
+.side-btn.active .side-count{color:#93C5FD}
+.side-foot{margin-top:auto;padding:12px 12px 4px;font-size:10.8px;line-height:1.55;color:#54627A}
+.gui-main{flex:1;min-width:0;padding:16px 18px;display:flex;flex-direction:column;gap:13px}
+.gui-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gui-search{position:relative;flex:1;min-width:190px;max-width:330px}
+.gui-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted-2);pointer-events:none}
+.gui-search input{
+  width:100%;height:38px;border-radius:10px;outline:none;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.04);
+  color:var(--text-mid);font-family:inherit;font-size:13.5px;
+  padding:0 12px 0 34px;transition:border-color .2s,box-shadow .2s;
+}
+.gui-search input::placeholder{color:var(--muted-2)}
+.gui-search input:focus{border-color:rgba(59,130,246,.6);box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{
+  height:30px;padding:0 15px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03);
+  color:var(--muted);font-family:inherit;font-size:12px;font-weight:600;
+  transition:color .18s,background .18s,border-color .18s;
+}
+.pill:hover{color:#fff}
+.pill.active{color:#BFDBFE;background:rgba(37,99,235,.18);border-color:rgba(59,130,246,.45)}
+.gui-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mod-card{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+  padding:13px 13px 17px;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.07);background:var(--card);
+  color:inherit;font-family:inherit;text-align:left;cursor:pointer;
+  transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+}
+.mod-card:hover{transform:translateY(-2px);border-color:rgba(59,130,246,.42);background:var(--card-hover)}
+.mod-card.on{
+  border-color:rgba(59,130,246,.38);
+  background:linear-gradient(180deg,rgba(37,99,235,.11),rgba(37,99,235,.02)),var(--card);
+  box-shadow:inset 0 0 24px rgba(37,99,235,.08);
+}
+.mod-icon{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  color:#93C5FD;background:var(--accent-soft);border:1px solid rgba(59,130,246,.25);
+  transition:color .2s,background .2s,border-color .2s;
+}
+.mod-icon svg{width:18px;height:18px}
+.mod-card:not(.on) .mod-icon{color:#8FA3BF;background:rgba(148,163,184,.09);border-color:rgba(148,163,184,.16)}
+.mod-name{font-size:13px;font-weight:700;color:#F1F5F9;letter-spacing:-.01em}
+.mod-desc{
+  font-size:11.3px;line-height:1.45;color:#7E90A8;min-height:33px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.mod-dot{position:absolute;top:13px;right:13px;width:7px;height:7px;border-radius:50%;background:#475569;transition:background .2s,box-shadow .2s}
+.mod-card.on .mod-dot{background:var(--accent-2);box-shadow:0 0 7px rgba(59,130,246,.8)}
+.mod-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.06)}
+.mod-bar-fill{
+  display:block;height:100%;width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  box-shadow:0 0 9px rgba(59,130,246,.55);
+  transition:width .26s cubic-bezier(.4,0,.2,1);
+}
+.mod-card.on .mod-bar-fill{width:100%}
+.gui-empty{
+  grid-column:1/-1;text-align:center;color:var(--muted-2);font-size:13px;
+  padding:36px 16px;border:1px dashed rgba(255,255,255,.09);border-radius:12px;
+}
+/* Packs panel */
+.gui-packs{display:flex;flex-direction:column;gap:10px}
+.pack-row{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 16px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.07);background:var(--card);
+}
+.pack-icon{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+  color:#93C5FD;background:var(--accent-soft);border:1px solid rgba(59,130,246,.25);
+}
+.pack-icon svg{width:19px;height:19px}
+.pack-info{flex:1;min-width:0}
+.pack-name{font-size:13.5px;font-weight:700;color:#F1F5F9}
+.pack-desc{font-size:11.5px;color:#7E90A8;margin-top:3px;line-height:1.5}
+.badge{font-size:11px;font-weight:700;padding:6px 13px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.badge.solid{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-2));box-shadow:0 3px 12px rgba(37,99,235,.35)}
+.badge.outline{color:#93C5FD;border:1px solid rgba(59,130,246,.45);background:rgba(37,99,235,.12)}
+/* Presets panel */
+.gui-presets{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.preset-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  padding:16px;border-radius:12px;text-align:left;cursor:pointer;
+  border:1px solid rgba(255,255,255,.07);background:var(--card);
+  color:inherit;font-family:inherit;
+  transition:transform .18s,border-color .18s,background .18s;
+}
+.preset-card:hover{transform:translateY(-2px);border-color:rgba(59,130,246,.42)}
+.preset-card.active{
+  border-color:rgba(59,130,246,.55);
+  background:linear-gradient(180deg,rgba(37,99,235,.12),rgba(37,99,235,.03)),var(--card);
+}
+.p-head{display:flex;align-items:center;gap:10px}
+.p-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#93C5FD;background:var(--accent-soft);border:1px solid rgba(59,130,246,.25)}
+.p-ic svg{width:17px;height:17px}
+.p-name{font-size:13.5px;font-weight:700;color:#F1F5F9}
+.p-desc{font-size:11.5px;color:#7E90A8;line-height:1.5}
+.p-apply{
+  margin-top:9px;font-size:11.5px;font-weight:700;
+  padding:6px 13px;border-radius:8px;
+  color:#BFDBFE;background:rgba(37,99,235,.16);border:1px solid rgba(59,130,246,.4);
+}
+.preset-card.active .p-apply{color:#fff;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-color:transparent}
+.gui-toast{
+  position:absolute;left:50%;bottom:16px;z-index:6;
+  transform:translate(-50%,10px);opacity:0;pointer-events:none;
+  background:rgba(10,16,28,.94);border:1px solid rgba(59,130,246,.4);
+  color:#DBEAFE;font-size:12.5px;font-weight:600;
+  padding:10px 18px;border-radius:999px;white-space:nowrap;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 12px 34px rgba(0,0,0,.55);
+  transition:opacity .25s ease,transform .25s ease;
+}
+.gui-toast.show{opacity:1;transform:translate(-50%,0)}
+.gui-screenshot{ /* used only if you swap in your real menu.png */
+  width:100%;height:auto;display:block;border-radius:18px;
+  border:1px solid var(--line);
+  box-shadow:0 34px 90px -22px rgba(0,0,0,.7);
+}
+
+/* ════════════════ SECTIONS ════════════════ */
+.section{max-width:1080px;margin:0 auto;padding:96px 24px 0}
+.section-head{text-align:center;margin-bottom:46px}
+.section-head h2{margin:0 0 13px;font-size:clamp(27px,3.6vw,38px);font-weight:800;letter-spacing:-.025em}
+.section-head p{margin:0 auto;max-width:580px;color:var(--muted);font-size:15.5px;line-height:1.65}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feature-card{
+  padding:28px 26px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--card);
+  transition:transform .2s,border-color .2s,background .2s;
+}
+.feature-card:hover{transform:translateY(-3px);border-color:rgba(59,130,246,.35);background:var(--card-hover)}
+.feature-icon{
+  width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:18px;
+  color:#93C5FD;background:var(--accent-soft);border:1px solid rgba(59,130,246,.3);
+}
+.feature-icon svg{width:22px;height:22px}
+.feature-card h3{margin:0 0 9px;font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.feature-card p{margin:0;font-size:14px;line-height:1.68;color:var(--muted)}
+.f-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.f-chip{
+  font-size:11px;font-weight:600;padding:4px 11px;border-radius:999px;
+  color:#93C5FD;background:var(--accent-soft);border:1px solid rgba(59,130,246,.3);
+}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{
+  padding:28px 26px;border-radius:var(--radius);
+  border:1px solid var(--line);background:var(--card);
+  transition:transform .2s,border-color .2s;
+}
+.step:hover{transform:translateY(-3px);border-color:rgba(59,130,246,.35)}
+.step-num{
+  font-size:42px;font-weight:800;line-height:1;letter-spacing:-.02em;
+  background:linear-gradient(180deg,var(--accent-2),#1D4ED8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.step h3{margin:16px 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.step p{margin:0;font-size:14px;line-height:1.68;color:var(--muted)}
+.step kbd{
+  display:inline-block;padding:2px 8px;border-radius:6px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-bottom-width:2px;font-family:inherit;font-size:12px;font-weight:600;color:var(--text-mid);
+}
+
+/* ════════════════ FOOTER ════════════════ */
+footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 24px 44px}
+.foot-inner{
+  max-width:1080px;margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+}
+.foot-brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:13px;letter-spacing:.14em;color:var(--text-hi)}
+.foot-brand small{font-weight:500;font-size:11px;letter-spacing:.02em;color:var(--muted-2);margin-left:2px}
+.foot-links{display:flex;gap:2px;flex-wrap:wrap}
+.foot-links a{
+  color:var(--muted);font-size:13px;font-weight:500;text-decoration:none;
+  padding:7px 11px;border-radius:8px;transition:color .2s,background .2s;
+}
+.foot-links a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.foot-sub{max-width:1080px;margin:16px auto 0;text-align:center;color:#5B6B82;font-size:12px;line-height:1.7}
+
+/* ════════════════ REVEAL ANIMATIONS ════════════════ */
+.js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ════════════════ RESPONSIVE ════════════════ */
+@media(max-width:1000px){.gui-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:940px){
+  .features,.steps{grid-template-columns:1fr}
+  .section{padding-top:72px}
+}
+@media(max-width:820px){
+  .nav-links{display:none}
+  .burger{display:flex}
+}
+@media(max-width:760px){
+  .gui-body{flex-direction:column;min-height:0}
+  .gui-sidebar{
+    width:100%;flex-direction:row;align-items:center;gap:6px;overflow-x:auto;
+    border-right:0;border-bottom:1px solid rgba(255,255,255,.06);
+    padding:10px 12px;scrollbar-width:none;
+  }
+  .gui-sidebar::-webkit-scrollbar{display:none}
+  .side-btn{width:auto;flex-shrink:0;padding:9px 13px}
+  .side-btn.active::before{display:none}
+  .side-count,.side-foot{display:none}
+  .gui-grid{grid-template-columns:repeat(2,1fr)}
+  .gui-main{padding:13px}
+  .hero{padding:128px 18px 72px}
+  .gui-wrap::before{inset:-30px -30px}
+}
+@media(max-width:640px){
+  .gui-presets{grid-template-columns:1fr}
+  .chip.ver{display:none}
+  .gui-title span{display:none}
+}
+@media(max-width:430px){
+  .eyebrow{font-size:11px;letter-spacing:.03em;padding:6px 12px}
+}
+@media(max-width:520px){
+  .hero-actions{flex-direction:column;align-items:stretch}
+  .btn{width:100%}
+  .pack-desc{display:none}
+}
+@media(max-width:480px){
+  .mod-desc{display:none}
+  .mod-card{padding-bottom:14px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Shared SVG gradient for the brand mark -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="a1g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<!-- ════════════════ NAVBAR ════════════════ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="AllInOnePvP home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#a1g)"/><path d="M9.2 22.4 16 8.6l6.8 13.8M12.6 17.4h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ALLINONEPVP
+    </a>
+    <nav class="nav-right" aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <!-- TODO: replace the three "#" placeholders with your real URLs -->
+        <li><a href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">CurseForge</a></li>
+        <li><a href="#modrinth">Modrinth</a></li>
+        <li><a href="https://discord.gg/kCkmzTGEC">Discord</a></li>
+      </ul>
+      <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features">Features</a>
+  <a href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">CurseForge</a>
+  <a href="#modrinth">Modrinth</a>
+  <a href="https://discord.gg/kCkmzTGEC">Discord</a>
+  <!-- TODO: replace with your real GitHub Release .jar URL -->
+  <a class="mm-cta" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>Download .jar (1.21.11)</a>
+</div>
+
+<main id="top">
+
+  <!-- ════════════════ HERO ════════════════ -->
+  <section class="hero">
+    <div class="hero-inner stagger">
+      <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Fabric 1.21.11 &nbsp;·&nbsp; v1.4.5 &nbsp;·&nbsp; <span style="white-space:nowrap">100% client-side</span></span>
+      <h1>The one optimizer <strong>you&rsquo;ll ever need.</strong></h1>
+      <p class="hero-sub">AllInOnePvP combines crystal, anchor, totem, pearl, shield, and pot latency smoothing with 4 built-in resource packs in one lightweight Fabric 1.21.11 mod.</p>
+      <div class="hero-actions">
+        <!-- TODO: replace with your direct GitHub Release .jar URL -->
+        <a class="btn btn-primary" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.3"/><path d="m7.7 10.6 4.3 4.3 4.3-4.3"/><path d="M4.8 19.4h14.4"/></svg>
+          Download .jar (1.21.11)
+        </a>
+        <!-- TODO: replace "#" with your CurseForge project URL -->
+        <a class="btn btn-glass" href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c.9 3-.4 4.7-2.1 6.4C8.1 11.4 7 13.1 7 15.1a5 5 0 0 0 10 0c0-2.3-1.1-4-2.3-5.6-.5 1.3-1.2 2.1-2.3 2.5.8-2.7.4-5.7-.4-8.8Z"/></svg>
+          CurseForge
+        </a>
+        <!-- TODO: replace "#" with your Modrinth project URL once live -->
+        <a class="btn btn-glass" href="#modrinth">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2 3.8 18.6h16.4L12 4.2Z"/><path d="M12 10.6v4.2"/></svg>
+          Modrinth (Soon)
+        </a>
+      </div>
+      <p class="hero-note">Requires Fabric Loader 1.21.11 &amp; Fabric API &bull; Zero bloat, 100% client-side.</p>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         HERO UI SHOWCASE — interactive GUI mockup
+         ▶ SWAP-IN YOUR REAL SCREENSHOT:
+           Replace everything between "GUI MOCKUP START" and "GUI MOCKUP END"
+           with this single line (styling for .gui-screenshot is included):
+             <img class="gui-screenshot" src="menu.png" alt="AllInOnePvP in-game config GUI" loading="lazy">
+         ══════════════════════════════════════════════════════════════ -->
+    <!-- GUI MOCKUP START -->
+    <div class="gui-wrap reveal">
+      <div class="gui-frame">
+        <div class="gui-titlebar">
+          <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="gui-title">
+            <svg class="logo sm" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#a1g)"/><path d="M9.2 22.4 16 8.6l6.8 13.8M12.6 17.4h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>AllInOnePvP &mdash; Config</span>
+          </span>
+          <div class="gui-chips">
+            <span class="chip ver">v1.4.5</span>
+            <span class="chip blue" id="onCount">0 / 0 on</span>
+          </div>
+        </div>
+        <div class="gui-body">
+          <aside class="gui-sidebar" id="sidebar" role="tablist" aria-label="Config categories">
+            <button class="side-btn" type="button" data-panel="combat" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.6 5.4 9.4 14.6"/><path d="M15.2 5.4h3.4v3.4"/><path d="M7.8 13 11 16.2"/><path d="m9.4 14.6-3.6 3.6"/><circle cx="5.2" cy="18.8" r="1.1"/></svg>
+              Combat<span class="side-count">0</span>
+            </button>
+            <button class="side-btn" type="button" data-panel="visuals" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/></svg>
+              Visuals<span class="side-count">0</span>
+            </button>
+            <button class="side-btn" type="button" data-panel="performance" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 17a8.2 8.2 0 1 1 14.8 0"/><path d="m12 13.8 3.6-3.6"/><circle cx="12" cy="14.2" r="1.2"/></svg>
+              Performance<span class="side-count">0</span>
+            </button>
+            <button class="side-btn" type="button" data-panel="packs" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.2 7.4v9.2L12 21l7.8-4.4V7.4L12 3Z"/><path d="M4.4 7.5 12 11.8l7.6-4.3"/><path d="M12 11.8V21"/></svg>
+              Resource Packs<span class="side-count">0</span>
+            </button>
+            <button class="side-btn" type="button" data-panel="presets" role="tab">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5h8.6M17.4 7.5H20M4 16.5h3.4M12.6 16.5H20M4 12h16"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/></svg>
+              Presets<span class="side-count">0</span>
+            </button>
+            <div class="side-foot">Every toggle saves instantly.<br>100% client-side.</div>
+          </aside>
+          <div class="gui-main">
+            <div class="gui-toolbar">
+              <div class="gui-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m15.9 15.9 4.1 4.1"/></svg>
+                <input type="search" id="modSearch" placeholder="Search modules&hellip;" aria-label="Search modules" autocomplete="off">
+              </div>
+              <div class="pills" id="pills" role="group" aria-label="Filter modules">
+                <button class="pill active" type="button" data-filter="all">All</button>
+                <button class="pill" type="button" data-filter="on">Enabled</button>
+                <button class="pill" type="button" data-filter="off">Disabled</button>
+              </div>
+            </div>
+            <div class="gui-grid" id="modGrid" aria-live="polite"></div>
+            <div class="gui-packs" id="packsPanel" style="display:none"></div>
+            <div class="gui-presets" id="presetsPanel" style="display:none"></div>
+          </div>
+        </div>
+        <div class="gui-toast" id="toast" role="status" aria-live="polite"></div>
+        <noscript><div style="padding:18px;color:#94A3B8;font-size:13px">Enable JavaScript to try the interactive GUI preview.</div></noscript>
+      </div>
+    </div>
+    <!-- GUI MOCKUP END -->
+  </section>
+
+  <!-- ════════════════ FEATURES ════════════════ -->
+  <section class="section" id="features">
+    <div class="section-head reveal">
+      <h2>Everything you need. Nothing you don&rsquo;t.</h2>
+      <p>One mod that smooths the items that decide fights &mdash; plus the packs and performance fixes most players install separately.</p>
+    </div>
+    <div class="features stagger">
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 3 5.4 13.6h5.4L10.8 21l7.8-10.6h-5.4L13.2 3Z"/></svg></div>
+        <h3>Zero-Delay PvP Optimizers</h3>
+        <p>Client-side prediction for every item that decides a fight &mdash; crystals, anchors, totems, pearls, shields and pots react the frame you click, on any ping.</p>
+        <div class="f-chips"><span class="f-chip">Crystal</span><span class="f-chip">Anchor</span><span class="f-chip">Totem</span><span class="f-chip">Pearl</span><span class="f-chip">Shield</span><span class="f-chip">Pot</span></div>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.4 8.4 4.7L12 12.8 3.6 8.1 12 3.4Z"/><path d="m3.6 12.5 8.4 4.7 8.4-4.7"/><path d="m3.6 16.6 8.4 4.7 8.4-4.7"/></svg></div>
+        <h3>4 Built-In Resource Packs</h3>
+        <p>LowFire, Small Totem and more ship inside the jar. Toggle them from the Resource Packs tab &mdash; no separate downloads, no conflicts, no setup.</p>
+        <div class="f-chips"><span class="f-chip">LowFire</span><span class="f-chip">Small Totem</span><span class="f-chip">Minimal Particles</span><span class="f-chip">Clear Projectiles</span></div>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 4.6C11 5.4 6.2 10.4 5.6 18.4c8-.6 13.2-5.6 13.8-13.8Z"/><path d="M5.6 18.4 19.4 4.6"/></svg></div>
+        <h3>Lightweight &amp; FPS Friendly</h3>
+        <p>One tiny jar with zero bloat and 100% client-side logic. No server plugin required, no tick overhead &mdash; your frame rate won&rsquo;t notice it&rsquo;s there.</p>
+        <div class="f-chips"><span class="f-chip">100% client-side</span><span class="f-chip">Zero bloat</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ════════════════ INSTALL GUIDE ════════════════ -->
+  <section class="section" id="install">
+    <div class="section-head reveal">
+      <h2>Up and running in 60 seconds</h2>
+      <p>Three steps from download to your first zero-delay crystal break.</p>
+    </div>
+    <div class="steps stagger">
+      <article class="step reveal">
+        <div class="step-num">01</div>
+        <h3>Install Fabric 1.21.11</h3>
+        <p>Install Fabric Loader for Minecraft 1.21.11 and add the Fabric API mod to your mods folder.</p>
+      </article>
+      <article class="step reveal">
+        <div class="step-num">02</div>
+        <h3>Drop .jar into /mods</h3>
+        <p>Drop the AllInOnePvP .jar into your <code>.minecraft/mods</code> folder alongside Fabric API. That&rsquo;s the whole install.</p>
+      </article>
+      <article class="step reveal">
+        <div class="step-num">03</div>
+        <h3>Press Right-Shift in-game</h3>
+        <p>Launch the game and press <kbd>Right Shift</kbd> to open the optimizer &mdash; every change saves instantly.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<!-- ════════════════ FOOTER ════════════════ -->
+<footer>
+  <div class="foot-inner">
+    <a class="foot-brand" href="#top" style="text-decoration:none">
+      <svg class="logo" style="width:24px;height:24px" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8.5" fill="url(#a1g)"/><path d="M9.2 22.4 16 8.6l6.8 13.8M12.6 17.4h6.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      ALLINONEPVP <small>by DDR3Modpacks</small>
+    </a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#features">Features</a>
+      <a href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">CurseForge</a>
+      <a href="#modrinth">Modrinth</a>
+      <a href="https://discord.gg/kCkmzTGEC">Discord</a>
+      <a href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>Download .jar</a>
+    </nav>
+  </div>
+  <p class="foot-sub">&copy; <span id="year">2026</span> DDR3Modpacks. AllInOnePvP is a client-side Fabric mod for Minecraft 1.21.11.<br>Not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</p>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+/* ── Inline SVG icon set (stroke style matches the in-game GUI) ── */
+var ICONS={
+ sword:'<path d="M18.6 5.4 9.4 14.6"/><path d="M15.2 5.4h3.4v3.4"/><path d="M7.8 13 11 16.2"/><path d="m9.4 14.6-3.6 3.6"/><circle cx="5.2" cy="18.8" r="1.1"/>',
+ eye:'<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.7"/>',
+ gauge:'<path d="M4.6 17a8.2 8.2 0 1 1 14.8 0"/><path d="m12 13.8 3.6-3.6"/><circle cx="12" cy="14.2" r="1.2"/>',
+ cube:'<path d="M12 3 4.2 7.4v9.2L12 21l7.8-4.4V7.4L12 3Z"/><path d="M4.4 7.5 12 11.8l7.6-4.3"/><path d="M12 11.8V21"/>',
+ sliders:'<path d="M4 7.5h8.6M17.4 7.5H20M4 16.5h3.4M12.6 16.5H20M4 12h16"/><circle cx="15" cy="7.5" r="2.1"/><circle cx="9" cy="16.5" r="2.1"/>',
+ gem:'<path d="M12 3.2 5 9.8l7 11 7-11-7-7.8Z"/><path d="M5 9.8h14"/><path d="m9.4 9.8 2.6 11 2.6-11"/>',
+ anchor:'<circle cx="12" cy="5.3" r="2.1"/><path d="M12 7.4v13.1"/><path d="M8.6 10.2h6.8"/><path d="M5.2 13.4c.4 4.4 3.6 7.1 6.8 7.1s6.4-2.7 6.8-7.1"/>',
+ mace:'<circle cx="12" cy="6.8" r="3.1"/><path d="M12 3.7V2.2M8.9 6.8H7.4M15.1 6.8h1.5"/><path d="M12 9.9v8"/><circle cx="12" cy="19.8" r="1.2"/>',
+ shield:'<path d="M12 3.4 5.4 5.8v5.4c0 4.5 2.9 7.7 6.6 9.3 3.7-1.6 6.6-4.8 6.6-9.3V5.8L12 3.4Z"/>',
+ flask:'<path d="M9.6 3.5h4.8"/><path d="M10.7 3.5v3.6l-3.4 6.2a5.1 5.1 0 1 0 9.4 0l-3.4-6.2V3.5"/><path d="M8.3 13.4h7.4"/>',
+ apple:'<path d="M12 7.4c-1-.9-2.4-1.2-3.7-.8-2.6.8-3.9 3.5-3.3 6.4.7 3.3 3.2 6.2 5.5 6.2.9 0 1.5-.4 1.5-.4s.6.4 1.5.4c2.3 0 4.8-2.9 5.5-6.2.6-2.9-.7-5.6-3.3-6.4-1.3-.4-2.7-.1-3.7.8Z"/><path d="M12 7.4c0-1.7.9-2.9 2.3-3.6"/><path d="M14.3 3.8c1.9.1 3.1 1.1 3.5 2.9-1.9-.1-3.2-1.1-3.5-2.9Z"/>',
+ pearl:'<circle cx="12" cy="12.4" r="6.4"/><path d="M8.7 10.6a3.8 3.8 0 0 1 3.1-1.7"/>',
+ wind:'<path d="M3.8 8.4h9.3a2.5 2.5 0 1 0-2.4-3.2"/><path d="M3.8 12.8h13.5a2.6 2.6 0 1 1-2.5 3.3"/><path d="M3.8 17.1h6.8"/>',
+ crossbow:'<path d="M12 4.4V19"/><path d="M5.8 8.6c3-3 9.4-3 12.4 0"/><path d="m9.6 16.4 2.4 3 2.4-3"/>',
+ burst:'<circle cx="12" cy="12" r="1.7"/><path d="M12 8.4V4.4M12 15.6v4M8.4 12H4.4M15.6 12h4M9.5 9.5 6.6 6.6M14.5 14.5l2.9 2.9M14.5 9.5l2.9-2.9M9.5 14.5l-2.9 2.9"/>',
+ tntcart:'<path d="M4.2 11.2h15.6l-1.7 6.3H5.9l-1.7-6.3Z"/><circle cx="8.7" cy="19.9" r="1.4"/><circle cx="15.3" cy="19.9" r="1.4"/><path d="M9.4 11.2V7.7h5.2v3.5"/><path d="M14.6 7.7c1.3-1.4 2.7-1.6 3.7-.9"/>',
+ trident:'<path d="M12 21.4V9"/><path d="M7.4 4v3.4a4.6 4.6 0 0 0 9.2 0V4"/><path d="M8.8 13.6h6.4"/><path d="M7.4 4V2.4M16.6 4V2.4M12 9V2.4"/>',
+ rod:'<path d="M4.4 3.8c5.8.3 9 3.5 9.3 8.8"/><path d="M13.7 12.6v2.9"/><path d="M13.7 15.5c0 2.2 1.6 3.4 3.3 3 .9-.2 1.5-.9 1.7-1.8"/>',
+ snowball:'<circle cx="10.1" cy="13.5" r="5.6"/><circle cx="17.5" cy="7.3" r="2.3"/><circle cx="8" cy="12.2" r=".7" fill="currentColor" stroke="none"/><circle cx="11.7" cy="15" r=".7" fill="currentColor" stroke="none"/><circle cx="10.3" cy="10.3" r=".55" fill="currentColor" stroke="none"/>',
+ lunge:'<path d="M3.8 8.2h3.4M3.8 12h6.8M3.8 15.8h3.4"/><path d="M13.2 12h7"/><path d="m16.9 8.7 3.3 3.3-3.3 3.3"/>',
+ cartmount:'<path d="M4.2 10.8h15.6l-1.7 6.4H5.9l-1.7-6.4Z"/><circle cx="8.7" cy="19.7" r="1.4"/><circle cx="15.3" cy="19.7" r="1.4"/><path d="M12 3.4v4.8"/><path d="m10.1 6.3 1.9 1.9 1.9-1.9"/>',
+ boat:'<path d="M3.8 13.2h16.4"/><path d="M3.8 13.2c.6 3.7 4.2 6.5 8.2 6.5s7.6-2.8 8.2-6.5"/><path d="M6.6 13.2 12 5.6l5.4 7.6"/>',
+ scaffold:'<rect x="4.8" y="4" width="14.4" height="16" rx="1.6"/><path d="M9.6 4v16M14.4 4v16M4.8 9.3h14.4M4.8 14.7h14.4"/>',
+ stand:'<circle cx="12" cy="4.8" r="1.9"/><path d="M12 6.7v5.5"/><path d="M7.4 8.6h9.2"/><path d="m9.8 12.2-2.4 7.2M14.2 12.2l2.4 7.2"/>',
+ cursor:'<path d="M5.6 3.6 19 11.3l-6.3 1.5-2.5 6.4L5.6 3.6Z"/>',
+ eyeoff:'<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12Z"/><path d="M4.5 4.5l15 15"/>',
+ totem:'<path d="M8.2 3.6h7.6v10.3L12 20.4l-3.8-6.5V3.6Z"/><circle cx="10.1" cy="8" r=".8" fill="currentColor" stroke="none"/><circle cx="13.9" cy="8" r=".8" fill="currentColor" stroke="none"/><path d="M8.2 6.4 5.6 8.6M15.8 6.4l2.6 2.2"/>',
+ flame:'<path d="M12 3.2c.9 3-.4 4.7-2.1 6.4C8.1 11.4 7 13.1 7 15.1a5 5 0 0 0 10 0c0-2.3-1.1-4-2.3-5.6-.5 1.3-1.2 2.1-2.3 2.5.8-2.7.4-5.7-.4-8.8Z"/>',
+ spark:'<circle cx="6" cy="7.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12.6" cy="4.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.2" cy="9.2" r="1" fill="currentColor" stroke="none"/><circle cx="8.3" cy="14.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="14.9" cy="15.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="10.8" cy="19.6" r="1" fill="currentColor" stroke="none"/>',
+ overlap:'<circle cx="9.4" cy="12" r="5.4"/><circle cx="14.6" cy="12" r="5.4"/><path d="M4.4 19.6 19.6 4.4"/>',
+ ghost:'<path d="M5.2 19.6V11a6.8 6.8 0 0 1 13.6 0v8.6l-2.3-1.7-2.3 1.7-2.2-1.7-2.3 1.7-2.2-1.7-2.3 1.7Z"/><circle cx="9.9" cy="10.8" r=".9" fill="currentColor" stroke="none"/><circle cx="14.1" cy="10.8" r=".9" fill="currentColor" stroke="none"/>',
+ pulse:'<path d="M3.4 12.6h3.7l2.1-5.6 4.5 10.8 2.1-5.2h4.8"/>'
+};
+function icon(n){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.gem)+'</svg>';
+}
+
+/* ── Mockup data (edit freely — this is the demo content of the preview) ── */
+var MODULES=[
+  {id:'crystal',   c:'combat', i:'gem',       n:'Crystal Optimizer',   d:'Predicts end crystal placement and detonations for zero-delay breaks.', on:true},
+  {id:'anchor',    c:'combat', i:'anchor',    n:'Anchor Optimizer',    d:'Predicts respawn anchor charges and bursts locally on any ping.', on:true},
+  {id:'mace',      c:'combat', i:'mace',      n:'Mace Optimizer',      d:'Predicts mace smash wind-up and fall impact for exact hit timing.', on:false},
+  {id:'shield',    c:'combat', i:'shield',    n:'Shield Optimizer',    d:'Predicts shield raises and axe disables the frame you click.', on:true},
+  {id:'pot',       c:'combat', i:'flask',     n:'Pot Optimizer',       d:'Predicts splash potion arcs and effects before the server confirms.', on:true},
+  {id:'consumable',c:'combat', i:'apple',     n:'Consumable Optimizer',d:'Predicts golden apples and food healing the instant you right-click.', on:true},
+  {id:'pearl',     c:'combat', i:'pearl',     n:'Ender Pearl Optimizer',d:'Predicts pearl flight and landing so teleports feel instant.', on:true},
+  {id:'wind',      c:'combat', i:'wind',      n:'Wind Charge',         d:'Predicts wind charge knocks and jump boosts immediately on use.', on:false},
+  {id:'crossbow',  c:'combat', i:'crossbow',  n:'Crossbow',            d:'Predicts crossbow shots and projectile speed for crisp timing.', on:false},
+  {id:'firework',  c:'combat', i:'burst',     n:'Firework',            d:'Predicts firework rocket boosts the moment you launch.', on:false},
+  {id:'tntcart',   c:'combat', i:'tntcart',   n:'TNT Cart',            d:'Predicts TNT minecart detonations and knockback locally.', on:false},
+  {id:'trident',   c:'combat', i:'trident',   n:'Trident',             d:'Predicts trident throw and Riptide launch velocity on high ping.', on:false},
+  {id:'rod',       c:'combat', i:'rod',       n:'Fishing Rod',         d:'Predicts bobber cast and reel-in for responsive rod combos.', on:false},
+  {id:'throwable', c:'combat', i:'snowball',  n:'Throwables',          d:'Predicts snowball and egg throws immediately on right-click.', on:false},
+  {id:'lunge',     c:'combat', i:'lunge',     n:'Spear Lunge',         d:'Predicts the Spear Lunge dash impulse before it happens.', on:false},
+  {id:'cart',      c:'combat', i:'cartmount', n:'Cart Mount',          d:'Predicts instant minecart mounting without server sync.', on:false},
+  {id:'noblast',   c:'visuals',i:'eyeoff',    n:'No Blast FX',         d:'Trims explosion flashes and overlays for a cleaner fight view.', on:false},
+  {id:'totemfx',   c:'visuals',i:'totem',     n:'Totem Pop FX',        d:'Calmer totem animation that never blocks your crosshair.', on:false},
+  {id:'firefx',    c:'visuals',i:'flame',     n:'Fire Overlay FX',     d:'Slims the burning overlay so your HUD stays readable.', on:false},
+  {id:'hitfx',     c:'visuals',i:'spark',     n:'Hit Particles',       d:'Reduces hit sparks without losing impact feedback.', on:false},
+  {id:'nodoubles', c:'performance',i:'overlap',n:'No Double FX',       d:'Suppresses duplicate sounds and particles when delayed packets arrive.', on:false},
+  {id:'ghost',     c:'performance',i:'ghost', n:'Ghost Cleanup',       d:'Discards unconfirmed predicted entities after a timeout.', on:false},
+  {id:'pingwin',   c:'performance',i:'pulse', n:'Ping Window',         d:'Scales the prediction timeout to your live server ping.', on:false},
+  {id:'boat',      c:'performance',i:'boat',  n:'Boat Clutch',         d:'Predicts boat placement and mounting for responsive clutches.', on:false},
+  {id:'scaffold',  c:'performance',i:'scaffold',n:'Scaffolding',       d:'Predicts scaffolding stacks to prevent ghost fall-throughs.', on:false},
+  {id:'entplace',  c:'performance',i:'stand', n:'Entity Place',        d:'Predicts armor stand and item frame placement instantly.', on:false},
+  {id:'pickblock', c:'performance',i:'cursor',n:'Pick Block',          d:'Predicts middle-click hotbar swaps on the client.', on:false}
+];
+var PACKS=[
+  {i:'flame',   n:'LowFire',           b:'Always On',  s:'solid',  d:'Toned-down fire overlay built for crystal fights.'},
+  {i:'totem',   n:'Small Totem',       b:'Default On', s:'outline',d:'Compact totem pop that keeps your view clear.'},
+  {i:'spark',   n:'Minimal Particles', b:'Default On', s:'outline',d:'Cuts particle spam while keeping key feedback.'},
+  {i:'snowball',n:'Clear Projectiles', b:'Default On', s:'outline',d:'Leaner projectile trails for readable pearls and pots.'}
+];
+var PRESETS=[
+  {id:'default', i:'gauge', n:'Default',    d:'Balanced out-of-the-box setup for most servers.',
+   set:['crystal','anchor','pot','consumable','pearl','shield']},
+  {id:'crystal', i:'gem',   n:'Crystal PvP',d:'Full crystal-duel loadout tuned for low latency.',
+   set:['crystal','anchor','pot','consumable','pearl','wind','firework','pingwin','nodoubles']},
+  {id:'anchor',  i:'anchor',n:'Anchor PvP', d:'Anchor-focused kit with clean visuals and fast healing.',
+   set:['anchor','pot','consumable','pearl','shield','noblast','totemfx']},
+  {id:'highping',i:'pulse', n:'High Ping',  d:'Aggressive prediction for 150ms+ connections.',
+   set:['crystal','anchor','mace','shield','pot','consumable','pearl','wind','crossbow','firework','tntcart','trident','rod','throwable','lunge','cart','nodoubles','ghost','pingwin','boat','scaffold','entplace','pickblock']}
+];
+
+var state={panel:'combat',filter:'all',q:'',preset:'default'};
+var gridEl=$('#modGrid'),packsEl=$('#packsPanel'),presetsEl=$('#presetsPanel'),
+    pillsEl=$('#pills'),searchInput=$('#modSearch'),sidebarEl=$('#sidebar'),
+    toastEl=$('#toast'),onCountEl=$('#onCount');
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+
+/* ── Rendering ── */
+function moduleCard(m){
+  return '<button type="button" class="mod-card'+(m.on?' on':'')+'" data-id="'+m.id+'" role="switch" aria-checked="'+m.on+'" aria-label="'+esc(m.n)+(m.on?' (enabled)':' (disabled)')+'">'
+    +'<span class="mod-icon">'+icon(m.i)+'</span>'
+    +'<span class="mod-name">'+esc(m.n)+'</span>'
+    +'<span class="mod-desc">'+esc(m.d)+'</span>'
+    +'<span class="mod-dot" aria-hidden="true"></span>'
+    +'<span class="mod-bar" aria-hidden="true"><span class="mod-bar-fill"></span></span>'
+    +'</button>';
+}
+function currentList(){
+  var list,q;
+  if(state.q.trim()){
+    q=state.q.trim().toLowerCase();
+    list=MODULES.filter(function(m){return m.n.toLowerCase().indexOf(q)>-1||m.d.toLowerCase().indexOf(q)>-1;});
+  }else{
+    list=MODULES.filter(function(m){return m.c===state.panel;});
+  }
+  if(state.filter==='on') list=list.filter(function(m){return m.on;});
+  if(state.filter==='off') list=list.filter(function(m){return !m.on;});
+  return list;
+}
+function renderModules(){
+  var list=currentList();
+  if(list.length){
+    gridEl.innerHTML=list.map(moduleCard).join('');
+  }else{
+    gridEl.innerHTML='<div class="gui-empty">No modules match &ldquo;'+esc(state.q)+'&rdquo;.<br>Try a different name or clear the search.</div>';
+  }
+}
+function renderPacks(){
+  packsEl.innerHTML=PACKS.map(function(p){
+    return '<div class="pack-row"><span class="pack-icon">'+icon(p.i)+'</span>'
+      +'<span class="pack-info"><span class="pack-name">'+esc(p.n)+'</span><br><span class="pack-desc">'+esc(p.d)+'</span></span>'
+      +'<span class="badge '+p.s+'">'+esc(p.b)+'</span></div>';
+  }).join('');
+}
+function renderPresets(){
+  presetsEl.innerHTML=PRESETS.map(function(p){
+    var active=state.preset===p.id;
+    return '<button type="button" class="preset-card'+(active?' active':'')+'" data-preset="'+p.id+'">'
+      +'<span class="p-head"><span class="p-ic">'+icon(p.i)+'</span><span class="p-name">'+esc(p.n)+'</span></span>'
+      +'<span class="p-desc">'+esc(p.d)+'</span>'
+      +'<span class="p-apply">'+(active?'Applied':'Apply')+'</span>'
+      +'</button>';
+  }).join('');
+}
+function currentView(){return state.q.trim()?'modules':state.panel;}
+function updateSidebar(){
+  $$('.side-btn',sidebarEl).forEach(function(b){
+    var on=b.getAttribute('data-panel')===state.panel;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-selected',String(on));
+  });
+}
+function renderAll(){
+  var v=currentView();
+  var moduleView=(v!=='packs'&&v!=='presets');
+  gridEl.style.display=moduleView?'grid':'none';
+  packsEl.style.display=(v==='packs')?'flex':'none';
+  presetsEl.style.display=(v==='presets')?'grid':'none';
+  pillsEl.style.display=moduleView?'flex':'none';
+  if(moduleView) renderModules();
+  updateSidebar();
+}
+function updateCounter(){
+  var n=MODULES.filter(function(m){return m.on;}).length;
+  onCountEl.textContent=n+' / '+MODULES.length+' on';
+}
+var toastTimer;
+function toast(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.classList.remove('show');},2600);
+}
+function applyPreset(p){
+  MODULES.forEach(function(m){m.on=p.set.indexOf(m.id)>-1;});
+  state.preset=p.id;
+  renderModules();
+  renderPresets();
+  updateCounter();
+  toast('\u201C'+p.n+'\u201D applied \u2014 '+MODULES.filter(function(m){return m.on;}).length+' modules enabled');
+}
+
+/* ── Interactions ── */
+sidebarEl.addEventListener('click',function(e){
+  var b=e.target.closest('.side-btn');
+  if(!b) return;
+  state.panel=b.getAttribute('data-panel');
+  state.q='';searchInput.value='';
+  renderAll();
+});
+pillsEl.addEventListener('click',function(e){
+  var b=e.target.closest('.pill');
+  if(!b) return;
+  state.filter=b.getAttribute('data-filter');
+  $$('.pill',pillsEl).forEach(function(x){x.classList.toggle('active',x===b);});
+  renderModules();
+});
+gridEl.addEventListener('click',function(e){
+  var card=e.target.closest('.mod-card');
+  if(!card) return;
+  var m=null;
+  for(var k=0;k<MODULES.length;k++){if(MODULES[k].id===card.getAttribute('data-id')){m=MODULES[k];break;}}
+  if(!m) return;
+  m.on=!m.on;
+  card.classList.toggle('on',m.on);
+  card.setAttribute('aria-checked',String(m.on));
+  card.setAttribute('aria-label',m.n+(m.on?' (enabled)':' (disabled)'));
+  if(card.animate){card.animate([{transform:'scale(1)'},{transform:'scale(.97)'},{transform:'scale(1)'}],{duration:170,easing:'ease-out'});}
+  updateCounter();
+});
+presetsEl.addEventListener('click',function(e){
+  var b=e.target.closest('.preset-card');
+  if(!b) return;
+  var p=null;
+  for(var k=0;k<PRESETS.length;k++){if(PRESETS[k].id===b.getAttribute('data-preset')){p=PRESETS[k];break;}}
+  if(p) applyPreset(p);
+});
+searchInput.addEventListener('input',function(){state.q=searchInput.value;renderAll();});
+searchInput.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){searchInput.value='';state.q='';renderAll();}
+});
+
+/* ── Navbar / mobile menu ── */
+var nav=$('#nav'),burger=$('#burger'),mm=$('#mobileMenu');
+function onScroll(){nav.classList.toggle('scrolled',window.scrollY>10);}
+onScroll();
+window.addEventListener('scroll',onScroll,{passive:true});
+function closeMenu(){
+  mm.classList.remove('open');burger.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}
+burger.addEventListener('click',function(){
+  var open=mm.classList.toggle('open');
+  burger.classList.toggle('open',open);
+  burger.setAttribute('aria-expanded',String(open));
+});
+$$('#mobileMenu a').forEach(function(a){a.addEventListener('click',closeMenu);});
+window.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+window.addEventListener('resize',function(){if(window.innerWidth>820)closeMenu();});
+
+/* ── Reveal-on-scroll ── */
+$$('.stagger').forEach(function(w){
+  Array.prototype.forEach.call(w.children,function(el,idx){
+    el.classList.add('reveal');
+    el.style.transitionDelay=Math.min(idx*70,420)+'ms';
+  });
+});
+var revealEls=$$('.reveal');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+    });
+  },{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+  revealEls.forEach(function(el){io.observe(el);});
+}else{
+  revealEls.forEach(function(el){el.classList.add('in');});
+}
+
+/* ── Init ── */
+$$('.side-count').forEach(function(s){
+  var p=s.closest('.side-btn').getAttribute('data-panel');
+  var n=(p==='packs')?PACKS.length:(p==='presets')?PRESETS.length:MODULES.filter(function(m){return m.c===p;}).length;
+  s.textContent=n;
+});
+renderPacks();
+renderPresets();
+renderAll();
+updateCounter();
+$('#year').textContent=new Date().getFullYear();
+})();
+</script>
+</body>
+</html>
