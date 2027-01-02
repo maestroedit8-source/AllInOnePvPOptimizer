@@ -172,6 +172,8 @@ svg{display:block}
 }
 .btn-glass:hover{transform:translateY(-2px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
 .hero-note{margin:20px 0 0;color:var(--muted-2);font-size:13px;font-weight:400}
+.download-count{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:7px;margin:12px auto 0;color:#93C5FD;font-size:13px;font-weight:600}
+.download-count .count-caption{color:var(--muted-2);font-size:12px;font-weight:400}
 
 /* ════════════════ GUI SHOWCASE MOCKUP ════════════════ */
 .gui-wrap{position:relative;max-width:1080px;margin:66px auto 0;text-align:left}
@@ -498,8 +500,8 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
   <a href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">CurseForge</a>
   <a href="#modrinth">Modrinth</a>
   <a href="https://discord.gg/kCkmzTGEC">Discord</a>
-  <!-- TODO: replace with your real GitHub Release .jar URL -->
-  <a class="mm-cta" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>Download .jar (1.21.11)</a>
+  <!-- Current GitHub Release JAR download -->
+  <a class="mm-cta" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.6-mc1.21.11.jar" download>Download .jar (1.21.11)</a>
 </div>
 
 <main id="top">
@@ -507,12 +509,12 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
   <!-- ════════════════ HERO ════════════════ -->
   <section class="hero">
     <div class="hero-inner stagger">
-      <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Fabric 1.21.11 &nbsp;·&nbsp; v1.4.5 &nbsp;·&nbsp; <span style="white-space:nowrap">100% client-side</span></span>
+      <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span>Fabric 1.21.11 &nbsp;·&nbsp; v1.4.6 &nbsp;·&nbsp; <span style="white-space:nowrap">100% client-side</span></span>
       <h1>The one optimizer <strong>you&rsquo;ll ever need.</strong></h1>
       <p class="hero-sub">AllInOnePvP combines crystal, anchor, totem, pearl, shield, and pot latency smoothing with 4 built-in resource packs in one lightweight Fabric 1.21.11 mod.</p>
       <div class="hero-actions">
-        <!-- TODO: replace with your direct GitHub Release .jar URL -->
-        <a class="btn btn-primary" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>
+        <!-- Current GitHub Release JAR download -->
+        <a class="btn btn-primary" href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.6-mc1.21.11.jar" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.2v10.3"/><path d="m7.7 10.6 4.3 4.3 4.3-4.3"/><path d="M4.8 19.4h14.4"/></svg>
           Download .jar (1.21.11)
         </a>
@@ -527,6 +529,7 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
           Modrinth (Soon)
         </a>
       </div>
+      <p class="download-count" aria-live="polite"><span id="downloadCount">Loading download count&hellip;</span><span class="count-caption">GitHub release downloads &middot; updates automatically</span></p>
       <p class="hero-note">Requires Fabric Loader 1.21.11 &amp; Fabric API &bull; Zero bloat, 100% client-side.</p>
     </div>
 
@@ -547,7 +550,7 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
             <span>AllInOnePvP &mdash; Config</span>
           </span>
           <div class="gui-chips">
-            <span class="chip ver">v1.4.5</span>
+            <span class="chip ver">v1.4.6</span>
             <span class="chip blue" id="onCount">0 / 0 on</span>
           </div>
         </div>
@@ -666,7 +669,7 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
       <a href="https://www.curseforge.com/minecraft/mc-mods/all-in-one-pvp-optimizer">CurseForge</a>
       <a href="#modrinth">Modrinth</a>
       <a href="https://discord.gg/kCkmzTGEC">Discord</a>
-      <a href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.5-mc1.21.11.jar" download>Download .jar</a>
+      <a href="https://github.com/maestroedit8-source/AllInOnePvPOptimizer/releases/latest/download/AllInOnePvPOptimizer-1.4.6-mc1.21.11.jar" download>Download .jar</a>
     </nav>
   </div>
   <p class="foot-sub">&copy; <span id="year">2026</span> DDR3Modpacks. AllInOnePvP is a client-side Fabric mod for Minecraft 1.21.11.<br>Not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.</p>
@@ -677,6 +680,19 @@ footer{margin-top:104px;border-top:1px solid rgba(255,255,255,.06);padding:36px 
 'use strict';
 var $=function(s,r){return (r||document).querySelector(s);};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+
+function loadDownloadCount(){
+  var el=$('#downloadCount');
+  if(!el) return;
+  fetch('https://api.github.com/repos/maestroedit8-source/AllInOnePvPOptimizer/releases/tags/v1.4.6',{headers:{'Accept':'application/vnd.github+json'}})
+    .then(function(response){if(!response.ok) throw new Error('GitHub API unavailable');return response.json();})
+    .then(function(release){
+      var asset=(release.assets||[]).find(function(item){return item.name==='AllInOnePvPOptimizer-1.4.6-mc1.21.11.jar';});
+      if(!asset||typeof asset.download_count!=='number') throw new Error('Release asset not found');
+      el.textContent=asset.download_count.toLocaleString()+(asset.download_count===1?' download':' downloads');
+    })
+    .catch(function(){el.textContent='Download count unavailable';});
+}
 
 /* ── Inline SVG icon set (stroke style matches the in-game GUI) ── */
 var ICONS={
@@ -943,6 +959,7 @@ renderPacks();
 renderPresets();
 renderAll();
 updateCounter();
+loadDownloadCount();
 $('#year').textContent=new Date().getFullYear();
 })();
 </script>
